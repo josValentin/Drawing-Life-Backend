@@ -5,6 +5,7 @@ from fastapi import FastAPI, UploadFile, File
 from fastapi.responses import Response
 
 app = FastAPI()
+SERVICE_READY = False
 
 # ----------------------------
 # PATHS
@@ -73,9 +74,24 @@ for filename in os.listdir(TEMPLATES_DIR):
 if not templates:
     raise RuntimeError("No se cargaron templates válidos")
 
+SERVICE_READY = True
+
 # ----------------------------
-# ENDPOINT
+# ENDPOINTS
 # ----------------------------
+
+@app.get("/ping")
+async def ping():
+    if not SERVICE_READY:
+        return Response(
+            "Service not ready",
+            status_code=503
+        )
+
+    return {
+        "ready": True
+    }
+
 @app.post("/colorize")
 async def colorize(image: UploadFile = File(...)):
     data = await image.read()
